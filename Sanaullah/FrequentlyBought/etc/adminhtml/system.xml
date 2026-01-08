@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- Admin configuration for Sanaullah_FrequentlyBought -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="sanaullah_frequentlybought" translate="label" sortOrder="900" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Frequently Bought With: PDP Sidbar Section</label>
+            <tab>catalog</tab>
+            <resource>Sanaullah_FrequentlyBought::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Frequntly Bought With, Product Page sidebar section</label>
+                <field id="title" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Section Title</label>
+                    <comment>The title displayed above the frequently bought products</comment>
+                </field>
+                <field id="max_products" translate="label" type="text" sortOrder="16" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum Products</label>
+                    <comment>Maximum number of products to display (including current product). Default: 4</comment>
+                    <frontend_class>validate-digits</frontend_class>
+                </field>
+                <field id="product_types" translate="label" type="multiselect" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Types</label>
+                    <comment>Select which kinds of related products to show (multiple selection allowed)</comment>
+                    <source_model>Sanaullah\FrequentlyBought\Model\Config\Source\ProductTypes</source_model>
+                </field>
+                <field id="checked_by_default" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Checkboxes Checked On Page Load</label>
+                    <comment>Set whether product checkboxes are checked when the product page loads</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

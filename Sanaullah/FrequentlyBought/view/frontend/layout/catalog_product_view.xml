@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Element/Layout/etc/layout.xsd">
+    <body>
+        <referenceContainer name="content">
+            <referenceContainer name="product.info.main.super.wrapper" >
+                <block class="Sanaullah\FrequentlyBought\Block\ProductList" name="frequently_bought_with" template="Sanaullah_FrequentlyBought::product_list.phtml" after="product.info.details"/>
+            </referenceContainer> 
+        </referenceContainer> 
+        <referenceContainer name="sidebar.additional">
+            <block class="Sanaullah\FrequentlyBought\Block\ProductList" 
+                name="frequently_bought_with" 
+                template="Sanaullah_FrequentlyBought::product_list.phtml"
+                before="-">
+            </block>
+        </referenceContainer>
+    </body>
+</layout>

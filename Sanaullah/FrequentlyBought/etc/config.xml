@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/config.xsd">
+    <default>
+        <catwalk_frequentlybought>
+            <general>
+                <product_types>crosssell</product_types>
+                <title>Complete the routine</title>
+                <max_products>4</max_products>
+                <checked_by_default>0</checked_by_default>
+            </general>
+        </catwalk_frequentlybought>
+    </default>
+</config>

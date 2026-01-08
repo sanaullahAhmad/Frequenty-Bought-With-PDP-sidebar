@@ -1,0 +1,350 @@
+<?php
+/** @var \Sanaullah\FrequentlyBought\Block\ProductList $block */
+$products = $block->getProducts();
+if($products && count($products) > 1){
+?>
+<div class="frequently-bought-section">
+    <span class="fbv-title"><?php echo $block->getTitle(); ?></span>
+    <div class="productimgpricelist">
+        <?php
+        $productCount = count($products);
+        $gapPercent = 2; // matches CSS gap
+        $totalGap = ($productCount > 1) ? ($productCount - 1) * $gapPercent : 0;
+        $itemWidthCalc = "calc((100% - {$totalGap}%) / {$productCount})";
+        ?>
+        <?php 
+        
+        foreach ($products as $product): ?>
+            <div class="product-item" style="width: <?php echo $itemWidthCalc; ?>;">
+                <img src="<?php echo $block->getUrl();?>media/catalog/product<?php echo $product->getImage(); ?>" alt="<?php echo $product->getName(); ?>" id="image-product<?= $product->getId()?>">
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="checkbox-container-wrapper">
+
+        <div class="checkbox-container">
+            <?php 
+            $count = 1;
+            foreach ($products as $product): ?>
+                <div class="product-item-cart">
+                    <input type="checkbox" class="product-checkbox" data-product-id="<?php echo $product->getId(); ?>" data-price="<?php echo $product->getPrice(); ?>" data-special-price="<?php echo $product->getFinalPrice() ?? $product->getPrice() ?>" id="product<?php echo $product->getId()?>" <?php if($block->isCheckboxCheckedByDefault()){ echo 'checked'; } ?> >
+                    <label for="product<?php echo $product->getId()?>"><?php if($count==1){ echo "<span class='current-item-text'>Current item</span> ";} 
+                    echo $product->getName();?></label>
+
+                    <div class="price-box price-final_price" data-role="priceBox" data-product-id="<?php echo $product->getId()?>" data-price-box="product-id-<?php echo $product->getId()?>">
+                    <?php  
+                    if($product->getFinalPrice()  < $product->getPrice()){
+                    ?>
+                    <span class="old-price">
+                        <span class="price-container price-final_price tax weee">
+                            <!-- <span class="price-label">Regular Price</span> -->
+                            <span id="old-price-<?php echo $product->getId()?>" data-price-amount="<?php echo floor($product->getPrice() * 100) / 100?>" data-price-type="oldPrice" class="price-wrapper ">
+                                <span class="price">$<?php echo number_format($product->getPrice(), 2)?></span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="special-price">
+                        <span class="price-container price-final_price tax weee">
+                            <span id="product-price-<?php echo $product->getId()?>" data-price-amount="<?php echo floor($product->getFinalPrice() * 100) / 100?>" data-price-type="finalPrice" class="price-wrapper ">
+                                <span class="price">$<?php echo number_format($product->getFinalPrice(), 2)?></span>
+                            </span>
+                        </span>
+                    </span>
+                    <?php
+                    }
+                    else{
+                    ?>
+                    <span class="price-container price-final_price tax weee">
+                        <span id="product-price-<?php echo $product->getId()?>" data-price-amount="<?php echo floor($product->getPrice() * 100) / 100?>" data-price-type="finalPrice" class="price-wrapper ">
+                            <span class="price">$<?php echo number_format($product->getPrice(), 2)?></span>
+                        </span>
+                    </span>
+                    <?php } ?> 
+                </div>
+
+            </div>
+        <?php $count++; endforeach; ?>
+    </div>
+    <div class="button-container">
+        <button id="add-selected" class="add-button" disabled>Add Selected</button>
+        <div class="total-price">
+            <span id="saving-section"><span class="saving-label">Saving $</span><span id="saving-amount"></span></span> <span class="total-price-section">$<span id="total-price">0.00</span></span>
+        </div>
+    </div>
+</div>
+</div>
+<style>
+    .frequently-bought-section .current-item-text{
+        font-weight: bold;
+    }
+    .frequently-bought-section .checkbox-container{
+        clear: both;
+        overflow: hidden;
+        padding: 30px 0 20px 0;
+    }
+    .frequently-bought-section .checkbox-container input[type="checkbox"] + label:before {
+        top: 3px;
+    }
+    .frequently-bought-section .add-button{
+        float: left;
+        width: 38%;
+    }
+    .frequently-bought-section .button-container{
+        clear: both;
+        overflow: hidden;
+    }
+    .frequently-bought-section .button-container > button.add-button[disabled]{
+        border: 2px solid #eee;
+    }
+    .frequently-bought-section .fbv-title{
+        display: inline-block;
+        clear: both;
+        overflow: hidden;
+        margin-bottom: 15px;
+        color: #000a12;
+        font-family: 'Muli', sans-serif;
+        font-weight: 600;
+        line-height: 24px;
+        font-size: 16px;
+    }
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price .price-container .price-wrapper .price {
+        color: #000000;
+        font-family: Muli;
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 30px;
+    }
+    .catalog-product-view .frequently-bought-section input[type="checkbox"] + label {
+        width: 50%;
+        float: left;
+    }
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price {
+        text-align: right;
+        width: 40%;
+        float: left;
+        display: flex;
+        flex-direction: row;
+        justify-content: right;
+    }
+    .catalog-product-view .frequently-bought-section .product-item-cart input[type="checkbox"] {
+        float: left;
+    }
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price .old-price{
+        /* min-width: 52px;  */
+        /* width: 50%; */
+        text-align: right;
+        display: block;
+        float: left;
+        text-decoration: none;
+        width: fit-content;
+        padding-right: 10px;
+    }
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price .special-price{
+        float: right;
+        /* min-width: 65.5px; */
+    }
+    
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price .special-price .price-container .price-wrapper .price {
+        color: #ED1C32;
+        font-family: Muli;
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 18px;
+    }
+    .catalog-product-view .frequently-bought-section .price-box.price-final_price .old-price .price-container .price-wrapper .price {
+        color: #BBBBBB;
+        font-family: Muli;
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 18px;
+        text-decoration: line-through;
+    }
+    .frequently-bought-section{
+        overflow: hidden;
+        clear: both;
+        border: 1.5px solid #EEEEEE;
+        margin: 1px 0 10px 0px;
+        padding: 15px 15px;
+    }
+    .frequently-bought-section h2{
+        clear: both;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    .frequently-bought-section .productimgpricelist{
+        display: flex;
+        flex-direction: row;
+        gap: 2%;
+    }
+    .frequently-bought-section .productimgpricelist .product-item{
+        width: 25%;
+    }
+    .frequently-bought-section .productimgpricelist .product-item img{
+        border: 1px solid #eee;
+        border-radius: 2px;
+        padding: 5px;
+        width: 100%;
+        margin: 0;
+        opacity: 0.4;
+    }
+    .frequently-bought-section .product-item-cart{
+        clear: both;
+        width: 100%;
+        overflow: hidden;    
+        padding-bottom: 10px;
+        /*text-decoration: underline;*/
+    }
+    .frequently-bought-section .total-price-section{
+        color: #000000;
+        font-family: Muli;
+        font-size: 16px;
+        font-weight: bold;
+        line-height: 30px;
+        min-width: 61.5px;
+        display: inline-block;
+    }
+    .frequently-bought-section .total-price{
+        width: 62%;
+        float: left;
+        text-align: right;
+        margin: 2px 0 7px 0px;
+    }
+    .frequently-bought-section #saving-section{
+        display: none;
+        color: #168326; 
+        padding-right: 0px;
+        font-size: 14px;
+        font-family: Muli;
+        font-weight: bold;
+        line-height: 20px;
+    }
+    @media screen  and (max-width: 767px) {
+        .catalog-product-view .frequently-bought-section .price-box.price-final_price .old-price{
+            padding-left: 0px;
+        }
+        .frequently-bought-section .productimgpricelist .product-item{
+            width: 25%;
+        }
+        .frequently-bought-section .productimgpricelist .product-item img {
+            padding: 2px;
+        }
+        .frequently-bought-section {
+            margin: 1px 0px 8px 0px;
+            order: 3;
+            padding: 15px 15px;
+        }
+
+        .catalog-product-view .frequently-bought-section .price-box.price-final_price .price-container .price-wrapper .price {
+            font-size: 14px;
+        }
+        .catalog-product-view .frequently-bought-section .price-box.price-final_price .special-price .price-container .price-wrapper .price {
+            font-size: 14px;
+        }
+        .catalog-product-view .frequently-bought-section .price-box.price-final_price .old-price .price-container .price-wrapper .price {
+            font-size: 14px
+        }
+    }
+</style>
+<script>
+    // Update the total price based on selected checkboxes
+    document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            let total = 0;
+            let saving = 0;
+            document.querySelectorAll('.product-checkbox:checked').forEach(checkedBox => {
+                total += parseFloat(checkedBox.dataset.specialPrice);
+                saving += parseFloat(checkedBox.dataset.price) - parseFloat(checkedBox.dataset.specialPrice);
+                var imgElement = document.getElementById('image-product'+checkedBox.dataset.productId);
+                imgElement.style.opacity = '1';
+            });
+            document.querySelectorAll('.product-checkbox:not(:checked)').forEach(checkedBox => {
+                var imgElement = document.getElementById('image-product'+checkedBox.dataset.productId);
+                imgElement.style.opacity = '0.4';
+            });
+            document.getElementById('total-price').textContent = total.toFixed(2);
+            if(saving > 0){
+                document.getElementById('saving-amount').textContent = saving.toFixed(2);
+                document.getElementById('saving-section').style.display = 'inline-block';
+            }
+            else{
+                document.getElementById('saving-section').style.display = 'none';    
+            }
+            if(total > 0){
+                document.getElementById('add-selected').disabled = false;
+            }
+            else{
+                document.getElementById('add-selected').disabled = true;
+            }
+        });
+    });
+
+    // Trigger change on load to calculate totals when checkboxes are checked by default
+    document.querySelectorAll('.product-checkbox').forEach(cb => {
+        if (cb.checked) {
+            cb.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // Add selected products to the cart using AJAX
+    document.getElementById('add-selected').addEventListener('click', () => {
+        let selectedProductIds = [];
+        document.querySelectorAll('.product-checkbox:checked').forEach(checkbox => {
+            selectedProductIds.push(checkbox.dataset.productId);
+        });
+
+        if (selectedProductIds.length > 0) {
+            document.getElementById('add-selected').innerHTML ='Adding..';
+            // Send AJAX request to add selected products to the cart
+            fetch("<?php echo $block->getUrl('frequentlybought/cart/add'); ?>", {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest', 
+                    'X-CSRF-Token': '<?php //echo $block->getFormKey() ?>' 
+                },
+                body: JSON.stringify({
+                    productIds: selectedProductIds
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                //alert('Products added to the cart!');
+
+                require(['jquery'], function($) {
+                    var cartUrl = '/checkout/cart/';
+                    // $.get(cartUrl, function(response) {
+                        require(['Magento_Customer/js/customer-data'], function(customerData) {
+                            // Manually create the correct payload for the reload
+                            var sections = ['cart', 'directory-data', 'ammessages', 'messages'];  // List all required sections as an array
+
+                            // Reload the sections
+                            customerData.reload(sections, true);  // Reload all specified sections
+                            document.getElementById('add-selected').innerHTML ='Added';
+                            setTimeout(() => {
+                                document.getElementById('add-selected').innerHTML ='Add Selected';
+                            }, 1000);
+                            document.querySelectorAll('.product-checkbox:checked').forEach(checkbox => {
+                                checkbox.checked = false; 
+                            });
+                            document.getElementById('add-selected').disabled = true;
+                            document.getElementById('saving-section').style.display = 'none';  
+                            document.getElementById('total-price').textContent = '0.00';
+                            document.querySelectorAll('.productimgpricelist > .product-item > img').forEach(imgElement => {
+                                imgElement.style.opacity = '0.4';
+                            });
+                        });
+                    // });
+                });
+                //location.reload();
+
+            })
+            .catch(error => {
+                document.getElementById('add-selected').innerHTML ='Add Selected';
+                console.error('Error:', error);
+            });
+        } else {
+            alert('Please select at least one product.');
+        }
+    });
+</script>
+<?php } ?>
